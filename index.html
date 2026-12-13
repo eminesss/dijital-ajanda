@@ -7,8 +7,9 @@
     <style>
         :root {
             --primary-color: #0d9488;
+            --primary-hover: #0f766e;
             --primary-light: #ccfbf1;
-            --bg-color: #f8fafc;
+            --bg-color: #f4f7f6;
             --card-bg: #ffffff;
             --text-main: #1e293b;
             --text-muted: #64748b;
@@ -43,6 +44,7 @@
             padding: 15px;
             max-width: 1440px;
             margin: 0 auto;
+            transition: background-color 0.35s ease;
         }
 
         header {
@@ -50,17 +52,20 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 15px;
-            background: white;
+            background: var(--card-bg);
             padding: 12px 20px;
             border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            border-top: 4px solid var(--primary-color);
             flex-wrap: wrap;
             gap: 10px;
+            transition: border-color 0.35s ease;
         }
 
         h1 {
             font-size: 1.3rem;
             color: var(--primary-color);
+            transition: color 0.35s ease;
         }
 
         .quick-nav {
@@ -143,7 +148,7 @@
             transition: background 0.2s;
         }
 
-        .btn:hover { background-color: #0f766e; }
+        .btn:hover { background-color: var(--primary-hover); }
 
         .btn-pink {
             background-color: var(--accent-pink);
@@ -162,6 +167,12 @@
 
         .btn-outline:hover { background-color: var(--primary-light); }
 
+        .btn-small {
+            padding: 4px 9px;
+            font-size: 0.74rem;
+            border-radius: 6px;
+        }
+
         /* Haftalık Ders Konteyneri */
         .week-container {
             display: grid;
@@ -172,10 +183,10 @@
         }
 
         .day-column {
-            background: white;
+            background: var(--card-bg);
             border-radius: 12px;
             padding: 10px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
             min-height: 460px;
             display: flex;
             flex-direction: column;
@@ -276,14 +287,16 @@
         }
 
         /* ========================================= */
-        /* AYLIK TAKVİM (GÖRSELDEKİ GİBİ)            */
+        /* AYLIK TAKVİM                               */
         /* ========================================= */
         .agenda-section {
-            background: white;
+            background: var(--card-bg);
             border-radius: 12px;
             padding: 20px;
             margin-top: 22px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+            border-left: 4px solid var(--primary-color);
+            transition: border-color 0.35s ease;
         }
 
         .section-header {
@@ -305,24 +318,29 @@
         .cal-top-banner {
             display: flex;
             justify-content: space-between;
-            align-items: flex-end;
+            align-items: center;
             margin-bottom: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--primary-light);
             flex-wrap: wrap;
             gap: 12px;
+            transition: background-color 0.35s ease;
         }
 
         .cal-month-heading {
-            font-size: 1.6rem;
+            font-size: 1.55rem;
             font-weight: 800;
-            color: #1e293b;
+            color: var(--text-main);
             letter-spacing: -0.5px;
         }
 
         .cal-year-heading {
-            font-size: 1.45rem;
+            font-size: 1.4rem;
             font-weight: 800;
-            color: #334155;
+            color: var(--primary-color);
             text-align: right;
+            transition: color 0.35s ease;
         }
 
         .calendar-controls {
@@ -388,16 +406,16 @@
         }
 
         .calendar-table td.cal-cell:hover {
-            background: #f0fdfa;
+            background: var(--primary-light);
         }
 
         .calendar-table td.cal-cell.other-month {
-            background: #fafafa;
+            background: #f8fafc;
             color: #cbd5e1;
         }
 
         .calendar-table td.cal-cell.today-cell {
-            background: #f0fdfa;
+            background: var(--primary-light);
             box-shadow: inset 0 0 0 2px var(--primary-color);
         }
 
@@ -455,7 +473,7 @@
         }
 
         /* ========================================= */
-        /* ALIŞKANLIK TAKİBİ (1-30 GÜN GÖRSELİ)       */
+        /* ALIŞKANLIK TAKİBİ (1-30 GÜN)               */
         /* ========================================= */
         .habit-add-row {
             display: flex;
@@ -585,7 +603,7 @@
         }
 
         /* ========================================= */
-        /* SERBEST NOTLAR & DİZİ LİSTESİ             */
+        /* NOTLARIM BÖLÜMÜ                            */
         /* ========================================= */
         .notes-section-box {
             margin-top: 22px;
@@ -596,10 +614,11 @@
             flex-direction: column;
             gap: 8px;
             margin-bottom: 14px;
-            background: #f8fafc;
+            background: var(--primary-light);
             padding: 12px;
             border-radius: 8px;
             border: 1px solid var(--border-color);
+            transition: background-color 0.35s ease;
         }
 
         .notes-form input, .notes-form textarea {
@@ -608,47 +627,98 @@
             border: 1px solid var(--border-color);
             border-radius: 6px;
             font-size: 0.85rem;
+            background: white;
             resize: vertical;
         }
 
         .notes-list {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
             gap: 12px;
         }
 
         .note-card {
             background: #fffbeb;
             border: 1px solid #fde68a;
-            border-left: 4px solid #f59e0b;
+            border-left: 4px solid var(--primary-color);
             border-radius: 8px;
             padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: border-color 0.35s ease;
         }
 
         .note-card-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 4px;
+            align-items: flex-start;
+            gap: 8px;
         }
 
         .note-card-title {
             font-weight: 700;
-            font-size: 0.9rem;
-            color: #92400e;
+            font-size: 0.92rem;
+            color: #1e293b;
+            word-break: break-word;
+        }
+
+        .note-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .note-edit-btn {
+            background: #e2e8f0;
+            color: #1e293b;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 7px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .note-edit-btn:hover {
+            background: #cbd5e1;
         }
 
         .note-card-body {
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             color: var(--text-main);
             white-space: pre-line;
-            line-height: 1.4;
+            line-height: 1.45;
+            word-break: break-word;
+        }
+
+        .note-edit-box {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .note-edit-box input, .note-edit-box textarea {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            background: white;
+            resize: vertical;
+        }
+
+        .note-edit-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
         }
 
         .note-card-date {
             font-size: 0.7rem;
             color: var(--text-muted);
-            margin-top: 6px;
+            margin-top: auto;
         }
 
         /* Modal */
@@ -731,7 +801,7 @@
                 <a href="#weekContainer">📅 Haftalık Ders</a>
                 <a href="#calendarSection">🗓️ Aylık Takvim</a>
                 <a href="#habitSection">✅ Alışkanlık Takibi (1–30)</a>
-                <a href="#notesSection">📝 Notlar & Diziler</a>
+                <a href="#notesSection">📝 Notlarım</a>
             </div>
         </div>
 
@@ -765,20 +835,7 @@
 
         <div class="cal-top-banner">
             <div class="cal-month-heading" id="calMonthLabel">Aralık</div>
-            <div>
-                <svg width="150" height="56" viewBox="0 0 150 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Kış evi çizimi">
-                    <path d="M12 46C22 42 36 42 46 46" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
-                    <path d="M104 46C114 42 128 42 138 46" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
-                    <path d="M56 46V26L75 13L94 26V46H56Z" fill="#f8fafc" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/>
-                    <path d="M52 27L75 11L98 27" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="82" y="13" width="6" height="9" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
-                    <path d="M85 10C83 7 87 5 85 2" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
-                    <rect x="63" y="31" width="7" height="7" fill="#e0f2fe" stroke="#334155" stroke-width="1.4"/>
-                    <rect x="78" y="34" width="8" height="12" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
-                    <polygon points="43,46 48,25 53,46" fill="#ecfdf5" stroke="#334155" stroke-width="1.5"/>
-                    <polygon points="97,46 102,25 107,46" fill="#ecfdf5" stroke="#334155" stroke-width="1.5"/>
-                </svg>
-            </div>
+            <div id="calSeasonalIllustration"></div>
             <div class="cal-year-heading" id="calYearLabel">2026</div>
         </div>
 
@@ -790,7 +847,7 @@
     <!-- 3. ALIŞKANLIK TAKİBİ (1-30 GÜN) -->
     <section class="agenda-section" id="habitSection">
         <div class="section-header">
-            <h2>💖 Alışkanlık Takibi (1 – 30 Gün)</h2>
+            <h2>Alışkanlık Takibi (1 – 30 Gün)</h2>
             <button class="btn btn-outline" style="padding: 5px 12px; font-size: 0.78rem; border-color: var(--accent-pink); color: var(--accent-pink);" onclick="clearAllHabitsProgress()">Tüm İşaretleri Temizle</button>
         </div>
 
@@ -802,13 +859,13 @@
         <div class="habits-grid" id="habitsGridContainer"></div>
     </section>
 
-    <!-- 4. SERBEST NOTLAR & İZLENECEK DİZİLER -->
+    <!-- 4. NOTLARIM BÖLÜMÜ -->
     <section class="agenda-section notes-section-box" id="notesSection">
         <div class="section-header">
-            <h2>📝 Notlarım & İzlemek İstediğim Diziler</h2>
+            <h2>📝 Notlarım</h2>
         </div>
         <div class="notes-form">
-            <input type="text" id="noteTitleInput" placeholder="Başlık (Örn: İzlemek İstediğim Diziler / Alınacaklar)">
+            <input type="text" id="noteTitleInput" placeholder="Başlık...">
             <textarea id="noteContentInput" rows="2" placeholder="Notunu buraya yaz..."></textarea>
             <button class="btn" style="align-self: flex-end;" onclick="addNewNote()">Notu Kaydet</button>
         </div>
@@ -1173,385 +1230,14 @@
         }
 
         /* ========================================================= */
-        /* 2. AYLIK TAKVİM MODÜLÜ (GÖRSELDEKİ TASARIM & YILLAR)       */
+        /* 2. AYLIK TAKVİM, AYLIK TEMA RENGİ & AYLIK ÇİZİMLER        */
         /* ========================================================= */
         const monthNames = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-        const todayObj = new Date();
-        let calYear = todayObj.getFullYear() < 2026 ? 2026 : todayObj.getFullYear();
-        let calMonth = todayObj.getMonth();
-        let calendarNotes = JSON.parse(localStorage.getItem('calendar_notes')) || {
-            "2026-12-31": ["Yılbaşı Arifesi"]
-        };
-        let selectedCalDateKey = null;
 
-        function getISOWeekNumber(dateObj) {
-            const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
-            const dayNum = d.getUTCDay() || 7;
-            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-            return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-        }
-
-        function initCalendarSelectors() {
-            const monthSelect = document.getElementById('calMonthSelect');
-            const yearSelect = document.getElementById('calYearSelect');
-
-            monthSelect.innerHTML = monthNames.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
-
-            let yearsHTML = '';
-            for (let y = 2026; y <= 2040; y++) {
-                yearsHTML += `<option value="${y}">${y}</option>`;
-            }
-            yearSelect.innerHTML = yearsHTML;
-        }
-
-        function renderCalendar() {
-            document.getElementById('calMonthSelect').value = calMonth;
-
-            const yearSelect = document.getElementById('calYearSelect');
-            if (!Array.from(yearSelect.options).some(opt => parseInt(opt.value) === calYear)) {
-                yearSelect.innerHTML += `<option value="${calYear}">${calYear}</option>`;
-            }
-            yearSelect.value = calYear;
-
-            document.getElementById('calMonthLabel').innerText = monthNames[calMonth];
-            document.getElementById('calYearLabel').innerText = calYear;
-
-            const table = document.getElementById('calendarTable');
-            let html = `
-                <thead>
-                    <tr>
-                        <th>Pazartesi</th>
-                        <th>Salı</th>
-                        <th>Çarşamba</th>
-                        <th>Perşembe</th>
-                        <th>Cuma</th>
-                        <th class="sat-col">Cumartesi</th>
-                        <th class="sun-col">Pazar</th>
-                        <th class="wk-col">Hf</th>
-                    </tr>
-                </thead>
-                <tbody>
-            `;
-
-            const firstOfMonth = new Date(calYear, calMonth, 1);
-            const startOffset = (firstOfMonth.getDay() + 6) % 7; // Pazartesi = 0
-            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-            const daysInPrevMonth = new Date(calYear, calMonth, 0).getDate();
-
-            const totalCellsNeeded = startOffset + daysInMonth;
-            const totalRows = Math.ceil(totalCellsNeeded / 7);
-
-            for (let row = 0; row < totalRows; row++) {
-                html += `<tr>`;
-                let rowMondayDate = null;
-
-                for (let col = 0; col < 7; col++) {
-                    const cellIndex = row * 7 + col;
-                    let cellDateObj;
-                    let displayDayNum;
-                    let isOtherMonth = false;
-
-                    if (cellIndex < startOffset) {
-                        displayDayNum = daysInPrevMonth - (startOffset - 1 - cellIndex);
-                        cellDateObj = new Date(calYear, calMonth - 1, displayDayNum);
-                        isOtherMonth = true;
-                    } else if (cellIndex >= startOffset + daysInMonth) {
-                        displayDayNum = (cellIndex - (startOffset + daysInMonth)) + 1;
-                        cellDateObj = new Date(calYear, calMonth + 1, displayDayNum);
-                        isOtherMonth = true;
-                    } else {
-                        displayDayNum = cellIndex - startOffset + 1;
-                        cellDateObj = new Date(calYear, calMonth, displayDayNum);
-                    }
-
-                    if (col === 0) {
-                        rowMondayDate = cellDateObj;
-                    }
-
-                    const y = cellDateObj.getFullYear();
-                    const m = cellDateObj.getMonth();
-                    const d = cellDateObj.getDate();
-                    const dateKey = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                    const dayNotes = calendarNotes[dateKey] || [];
-
-                    const isToday = (
-                        d === todayObj.getDate() &&
-                        m === todayObj.getMonth() &&
-                        y === todayObj.getFullYear()
-                    );
-
-                    const extraClasses = [
-                        'cal-cell',
-                        isOtherMonth ? 'other-month' : '',
-                        isToday ? 'today-cell' : '',
-                        col === 5 ? 'sat-cell' : '',
-                        col === 6 ? 'sun-cell' : ''
-                    ].filter(Boolean).join(' ');
-
-                    const notesHTML = dayNotes.map(note => `<div class="cal-note-item" title="${note}">${note}</div>`).join('');
-
-                    html += `
-                        <td class="${extraClasses}" onclick="openCalNoteModal('${dateKey}', ${d}, ${m}, ${y})">
-                            <div class="cal-day-top">
-                                <span class="cal-day-number">${displayDayNum}</span>
-                                ${isToday ? `<span class="today-badge">Bugün</span>` : ''}
-                            </div>
-                            ${notesHTML}
-                        </td>
-                    `;
-                }
-
-                const weekNum = rowMondayDate ? getISOWeekNumber(rowMondayDate) : '';
-                html += `<td class="wk-num">${weekNum}</td></tr>`;
-            }
-
-            html += `</tbody>`;
-            table.innerHTML = html;
-        }
-
-        function changeCalendarMonth(delta) {
-            calMonth += delta;
-            if (calMonth < 0) {
-                calMonth = 11;
-                calYear--;
-            } else if (calMonth > 11) {
-                calMonth = 0;
-                calYear++;
-            }
-            renderCalendar();
-        }
-
-        function jumpCalendarDate() {
-            calMonth = parseInt(document.getElementById('calMonthSelect').value);
-            calYear = parseInt(document.getElementById('calYearSelect').value);
-            renderCalendar();
-        }
-
-        function goToTodayCalendar() {
-            const now = new Date();
-            calYear = now.getFullYear();
-            calMonth = now.getMonth();
-            renderCalendar();
-        }
-
-        function openCalNoteModal(dateKey, dayNum, monthIdx, yearNum) {
-            selectedCalDateKey = dateKey;
-            document.getElementById('calModalDateTitle').innerText = `🗓️ ${dayNum} ${monthNames[monthIdx]} ${yearNum} Notları`;
-            document.getElementById('calNewNoteInput').value = '';
-            renderCalModalNotes();
-            document.getElementById('calNoteModal').style.display = 'flex';
-        }
-
-        function closeCalNoteModal() {
-            document.getElementById('calNoteModal').style.display = 'none';
-            selectedCalDateKey = null;
-        }
-
-        function renderCalModalNotes() {
-            const listEl = document.getElementById('calModalNotesList');
-            const notes = calendarNotes[selectedCalDateKey] || [];
-            if (notes.length === 0) {
-                listEl.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:12px 0;">Bu tarih için henüz not eklenmemiş.</p>`;
-                return;
-            }
-            listEl.innerHTML = notes.map((note, idx) => `
-                <div class="list-item-row">
-                    <span>📌 ${note}</span>
-                    <button class="delete-btn" onclick="deleteCalendarNote(${idx})">✕</button>
-                </div>
-            `).join('');
-        }
-
-        function saveCalendarNote() {
-            const input = document.getElementById('calNewNoteInput');
-            const text = input.value.trim();
-            if (!text || !selectedCalDateKey) return;
-
-            if (!calendarNotes[selectedCalDateKey]) {
-                calendarNotes[selectedCalDateKey] = [];
-            }
-            calendarNotes[selectedCalDateKey].push(text);
-            localStorage.setItem('calendar_notes', JSON.stringify(calendarNotes));
-            input.value = '';
-            renderCalModalNotes();
-            renderCalendar();
-        }
-
-        function deleteCalendarNote(idx) {
-            if (!selectedCalDateKey || !calendarNotes[selectedCalDateKey]) return;
-            calendarNotes[selectedCalDateKey].splice(idx, 1);
-            if (calendarNotes[selectedCalDateKey].length === 0) {
-                delete calendarNotes[selectedCalDateKey];
-            }
-            localStorage.setItem('calendar_notes', JSON.stringify(calendarNotes));
-            renderCalModalNotes();
-            renderCalendar();
-        }
-
-        /* ========================================================= */
-        /* 3. ALIŞKANLIK TAKİBİ MODÜLÜ (1-30 GÜN)                   */
-        /* ========================================================= */
-        let habits = JSON.parse(localStorage.getItem('my_habits_30')) || [
-            { id: 1, title: "Sabah diş fırçalama", days: Array(30).fill(false) }
-        ];
-
-        function saveHabits() {
-            localStorage.setItem('my_habits_30', JSON.stringify(habits));
-        }
-
-        function renderHabits() {
-            const container = document.getElementById('habitsGridContainer');
-            if (habits.length === 0) {
-                container.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:16px; font-size:0.85rem;">Henüz alışkanlık eklenmedi. Yukarıdan yeni alışkanlık ekleyebilirsin.</p>`;
-                return;
-            }
-
-            container.innerHTML = habits.map((habit, hIdx) => {
-                const doneCount = habit.days.filter(Boolean).length;
-
-                let firstHalfHTML = '';
-                for (let d = 0; d < 15; d++) {
-                    const isDone = habit.days[d];
-                    firstHalfHTML += `<button type="button" class="habit-day-btn ${isDone ? 'done' : ''}" onclick="toggleHabitDay(${hIdx}, ${d})">${d + 1}</button>`;
-                }
-
-                let secondHalfHTML = '';
-                for (let d = 15; d < 30; d++) {
-                    const isDone = habit.days[d];
-                    secondHalfHTML += `<button type="button" class="habit-day-btn ${isDone ? 'done' : ''}" onclick="toggleHabitDay(${hIdx}, ${d})">${d + 1}</button>`;
-                }
-
-                return `
-                    <div class="habit-row-card">
-                        <div class="habit-name-box">
-                            <div class="habit-title-text">${habit.title}</div>
-                            <div class="habit-meta-line">
-                                <span>Tamamlanan: ${doneCount} / 30 gün</span>
-                                <span>%${Math.round((doneCount / 30) * 100)}</span>
-                            </div>
-                        </div>
-                        <div class="habit-days-matrix">
-                            <div class="habit-days-strip top-strip">${firstHalfHTML}</div>
-                            <div class="habit-days-strip">${secondHalfHTML}</div>
-                        </div>
-                        <div class="habit-actions-box">
-                            <button type="button" class="delete-btn" title="Alışkanlığı sil" onclick="deleteHabit(${hIdx})">✕</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function addNewHabit() {
-            const input = document.getElementById('newHabitInput');
-            const title = input.value.trim();
-            if (!title) return;
-
-            habits.push({
-                id: Date.now(),
-                title: title,
-                days: Array(30).fill(false)
-            });
-            saveHabits();
-            input.value = '';
-            renderHabits();
-        }
-
-        function toggleHabitDay(hIdx, dayIndex) {
-            habits[hIdx].days[dayIndex] = !habits[hIdx].days[dayIndex];
-            saveHabits();
-            renderHabits();
-        }
-
-        function deleteHabit(hIdx) {
-            if (confirm("Bu alışkanlığı silmek istiyor musun?")) {
-                habits.splice(hIdx, 1);
-                saveHabits();
-                renderHabits();
-            }
-        }
-
-        function clearAllHabitsProgress() {
-            if (confirm("Tüm alışkanlıklardaki 1–30 gün işaretleri sıfırlansın mı?")) {
-                habits.forEach(h => h.days = Array(30).fill(false));
-                saveHabits();
-                renderHabits();
-            }
-        }
-
-        /* ========================================================= */
-        /* 4. SERBEST NOTLAR & DİZİ LİSTESİ MODÜLÜ                  */
-        /* ========================================================= */
-        let freeNotes = JSON.parse(localStorage.getItem('my_free_notes')) || [
-            {
-                id: 1,
-                title: "🎬 İzlemek İstediğim Diziler",
-                content: "- Severance\n- Dark\n- Breaking Bad",
-                date: "Örnek Not"
-            }
-        ];
-
-        function renderFreeNotes() {
-            const container = document.getElementById('notesListContainer');
-            if (freeNotes.length === 0) {
-                container.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:16px;">Henüz not eklenmedi.</p>`;
-                return;
-            }
-
-            container.innerHTML = freeNotes.map((note, idx) => `
-                <div class="note-card">
-                    <div class="note-card-header">
-                        <div class="note-card-title">${note.title}</div>
-                        <button class="delete-btn" onclick="deleteFreeNote(${idx})">✕</button>
-                    </div>
-                    <div class="note-card-body">${note.content}</div>
-                    <div class="note-card-date">${note.date}</div>
-                </div>
-            `).join('');
-        }
-
-        function addNewNote() {
-            const titleEl = document.getElementById('noteTitleInput');
-            const contentEl = document.getElementById('noteContentInput');
-            const title = titleEl.value.trim() || "Genel Not";
-            const content = contentEl.value.trim();
-
-            if (!content) {
-                alert("Lütfen not içeriğini yaz!");
-                return;
-            }
-
-            const now = new Date();
-            const dateStr = `${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
-
-            freeNotes.unshift({
-                id: Date.now(),
-                title: title,
-                content: content,
-                date: dateStr
-            });
-
-            localStorage.setItem('my_free_notes', JSON.stringify(freeNotes));
-            titleEl.value = '';
-            contentEl.value = '';
-            renderFreeNotes();
-        }
-
-        function deleteFreeNote(idx) {
-            if (confirm("Bu notu silmek istiyor musun?")) {
-                freeNotes.splice(idx, 1);
-                localStorage.setItem('my_free_notes', JSON.stringify(freeNotes));
-                renderFreeNotes();
-            }
-        }
-
-        // Tüm Bölümleri Başlat
-        renderApp();
-        initCalendarSelectors();
-        renderCalendar();
-        renderHabits();
-        renderFreeNotes();
-    </script>
-</body>
-</html>
+        const monthThemes = [
+            { primary: "#0284c7", hover: "#0369a1", light: "#e0f2fe", bg: "#eef6fb" }, // Ocak - Buz Mavisi
+            { primary: "#db2777", hover: "#be185d", light: "#fce7f3", bg: "#fbf0f6" }, // Şubat - Gül Pembesi
+            { primary: "#16a34a", hover: "#15803d", light: "#dcfce7", bg: "#eff9f2" }, // Mart - Taze Yeşil
+            { primary: "#0d9488", hover: "#0f766e", light: "#ccfbf1", bg: "#eef8f7" }, // Nisan - Bahar Turkuazı
+            { primary: "#65a30d", hover: "#4d7c0f", light: "#ecfccb", bg: "#f4f9ea" }, // Mayıs - Çimen Yeşili
+            { primary: "#2563eb", hover: "#1d4ed8", light:
