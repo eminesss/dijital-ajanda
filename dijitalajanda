@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haftalık Ders Takip ve Dijital Ajanda</title>
+    <style>
+        :root {
+            --primary-color: #0d9488;
+            --primary-light: #ccfbf1;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            
+            --color-green: #10b981;
+            --color-green-light: #ecfdf5;
+            --color-yellow: #f59e0b;
+            --color-yellow-light: #fffbeb;
+            --color-red: #ef4444;
+            --color-red-light: #fef2f2;
+            --accent-purple: #6366f1;
+            --accent-purple-light: #eef2ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 15px;
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        h1 {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+        }
+
+        /* Hızlı Geçiş Sekmeleri */
+        .quick-nav {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .quick-nav a {
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: #f1f5f9;
+            padding: 5px 10px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .quick-nav a:hover {
+            background: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        /* Hafta Gezinme Alanı */
+        .week-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .week-nav button {
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .week-nav button:hover { background: var(--primary-light); }
+
+        .week-title-input {
+            border: 1px solid transparent;
+            background: transparent;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            text-align: center;
+            padding: 2px 4px;
+            border-radius: 4px;
+            width: 150px;
+        }
+
+        .week-title-input:hover, .week-title-input:focus {
+            border-color: var(--border-color);
+            background: white;
+            outline: none;
+        }
+
+        .header-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+
+        .btn:hover { background-color: #0f766e; }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-outline:hover { background-color: var(--primary-light); }
+
+        /* Haftalık Konteyner (Sabit 7 Sütun) */
+        .week-container {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(130px, 1fr));
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .day-column {
+            background: white;
+            border-radius: 12px;
+            padding: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            min-height: 460px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .day-header {
+            font-weight: bold;
+            text-align: center;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .day-time {
+            font-size: 0.75rem;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-top: 2px;
+        }
+
+        /* Görev Kartları */
+        .task-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-card.status-green { border-left: 4px solid var(--color-green); background-color: var(--color-green-light); }
+        .task-card.status-yellow { border-left: 4px solid var(--color-yellow); background-color: var(--color-yellow-light); }
+        .task-card.status-red { border-left: 4px solid var(--color-red); background-color: var(--color-red-light); }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+
+        .task-book {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .task-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.7rem;
+            margin-top: 4px;
+            border-top: 1px dashed var(--border-color);
+            padding-top: 4px;
+        }
+
+        .badge-completed-tick {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: var(--color-green);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .badge-pending {
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        .add-task-btn {
+            background: transparent;
+            border: 2px dashed var(--border-color);
+            color: var(--text-muted);
+            width: 100%;
+            padding: 6px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-top: auto;
+            transition: all 0.2s;
+        }
+
+        .add-task-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: var(--primary-light);
+        }
+
+        /* ========================================= */
+        /* DİJİTAL AJANDA BÖLÜMLERİ (TAKVİM/ALIŞKANLIK/NOT) */
+        /* ========================================= */
+        .agenda-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 22px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-header h2 {
+            font-size: 1.15rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* AYLIK TAKVİM */
+        .calendar-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .calendar-controls button, .calendar-controls select {
+            background: #f1f5f9;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .calendar-controls button:hover {
+            background: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .calendar-weekday {
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            padding: 8px 0;
+            background: #f8fafc;
+            border-radius: 6px;
+        }
+
+        .calendar-day {
+            min-height: 92px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 6px;
+            cursor: pointer;
+            background: #ffffff;
+            transition: all 0.15s;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .calendar-day:hover {
+            border-color: var(--primary-color);
+            background: #f0fdfa;
+        }
+
+        .calendar-day.empty {
+            background: #f8fafc;
+            cursor: default;
+            border-color: transparent;
+        }
+
+        .calendar-day.today {
+            border: 2px solid var(--primary-color);
+            background: #f0fdfa;
+        }
+
+        .calendar-day-num {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .calendar-day.today .calendar-day-num span {
+            background: var(--primary-color);
+            color: white;
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+
+        .cal-note-pill {
+            font-size: 0.7rem;
+            background: var(--accent-purple-light);
+            color: var(--accent-purple);
+            padding: 2px 5px;
+            border-radius: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 600;
+        }
+
+        /* ALIŞKANLIK TAKİBİ & NOTLAR 2'Lİ DÜZEN */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+            margin-top: 22px;
+        }
+
+        @media (max-width: 900px) {
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+            .calendar-day {
+                min-height: 70px;
+            }
+        }
+
+        .bottom-grid .agenda-section {
+            margin-top: 0;
+        }
+
+        .habit-add-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .habit-add-bar input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .habit-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .habit-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .habit-table th {
+            text-align: center;
+            padding: 8px 4px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .habit-table th:first-child {
+            text-align: left;
+            padding-left: 8px;
+        }
+
+        .habit-table td {
+            padding: 10px 4px;
+            border-bottom: 1px solid #f1f5f9;
+            text-align: center;
+        }
+
+        .habit-table td:first-child {
+            text-align: left;
+            padding-left: 8px;
+            font-weight: 600;
+        }
+
+        .habit-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 2px solid var(--border-color);
+            background: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: transparent;
+            transition: all 0.15s;
+        }
+
+        .habit-check.checked {
+            background: var(--color-green);
+            border-color: var(--color-green);
+            color: white;
+        }
+
+        .habit-streak {
+            font-size: 0.75rem;
+            background: var(--color-yellow-light);
+            color: #b45309;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+
+        /* NOTLAR / DİZİ-FİLM LİSTESİ */
+        .notes-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .notes-form input, .notes-form textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            resize: vertical;
+        }
+
+        .notes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .note-card {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-left: 4px solid #f59e0b;
+            border-radius: 8px;
+            padding: 10px 12px;
+            position: relative;
+        }
+
+        .note-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .note-card-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #92400e;
+        }
+
+        .note-card-body {
+            font-size: 0.82rem;
+            color: var(--text-main);
+            white-space: pre-line;
+            line-height: 1.4;
+        }
+
+        .note-card-date {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 450px;
+            max-width: 92%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h2 { margin-bottom: 12px; font-size: 1.1rem; }
+        .form-group { margin-bottom: 10px; }
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-muted);
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px; right: 15px;
+            background: none; border: none;
+            font-size: 1.2rem; cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .btn-secondary { background-color: #e2e8f0; color: var(--text-main); }
+
+        .list-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            background: var(--bg-color);
+            border-radius: 6px;
+            margin-bottom: 4px;
+            font-size: 0.8rem;
+        }
+
+        .delete-btn { color: #ef4444; cursor: pointer; border: none; background: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>📚 Çalışma Takip ve Dijital Ajanda</h1>
+            <div class="quick-nav" style="margin-top: 6px;">
+                <a href="#weekContainer">📅 Haftalık Ders</a>
+                <a href="#calendarSection">🗓️ Aylık Takvim</a>
+                <a href="#habitSection">✅ Alışkanlıklar</a>
+                <a href="#notesSection">📝 Notlar & Diziler</a>
+            </div>
+        </div>
+        
+        <!-- Hafta Gezinme Alanı ve Düzenlenebilir Başlık -->
+        <div class="week-nav">
+            <button onclick="changeWeek(-1)">◀</button>
+            <input type="text" id="currentWeekInput" class="week-title-input" value="1. Hafta" oninput="updateWeekTitle(this.value)" placeholder="Hafta Adı / Tarih">
+            <button onclick="changeWeek(1)">▶</button>
+        </div>
+
+        <div class="header-btns">
+            <button class="btn btn-outline" onclick="openLibraryModal()">📖 Kütüphane</button>
+            <button class="btn" onclick="openAddModal()">+ Program Oluştur</button>
+        </div>
+    </header>
+
+    <!-- 1. HAFTALIK DERS TAKİP ALANI -->
+    <div class="week-container" id="weekContainer"></div>
+
+    <!-- 2. AYLIK TAKVİM ALANI -->
+    <section class="agenda-section" id="calendarSection">
+        <div class="section-header">
+            <h2>🗓️ Aylık Takvim & Etkinlik Notları</h2>
+            <div class="calendar-controls">
+                <button onclick="changeCalendarMonth(-1)">◀ Önceki Ay</button>
+                <select id="calMonthSelect" onchange="jumpCalendarDate()"></select>
+                <select id="calYearSelect" onchange="jumpCalendarDate()"></select>
+                <button onclick="goToTodayCalendar()">Bugün</button>
+                <button onclick="changeCalendarMonth(1)">Sonraki Ay ▶</button>
+            </div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+    </section>
+
+    <!-- 3. ALIŞKANLIK TAKİBİ VE SERBEST NOTLAR ALANI -->
+    <div class="bottom-grid">
+        <!-- Alışkanlık Takibi -->
+        <section class="agenda-section" id="habitSection">
+            <div class="section-header">
+                <h2>✅ Alışkanlık Takibi</h2>
+                <button class="btn btn-outline" style="padding: 4px 10px; font-size: 0.75rem;" onclick="resetWeeklyHabits()">Haftayı Sıfırla</button>
+            </div>
+            <div class="habit-add-bar">
+                <input type="text" id="newHabitInput" placeholder="Yeni alışkanlık yaz (Örn: Sabah diş fırçalama)..." onkeypress="if(event.key==='Enter') addNewHabit()">
+                <button class="btn" onclick="addNewHabit()">+ Ekle</button>
+            </div>
+            <div class="habit-table-wrapper">
+                <table class="habit-table">
+                    <thead>
+                        <tr>
+                            <th>Alışkanlık</th>
+                            <th>Pzt</th>
+                            <th>Sal</th>
+                            <th>Çar</th>
+                            <th>Per</th>
+                            <th>Cum</th>
+                            <th>Cmt</th>
+                            <th>Paz</th>
+                            <th>Sil</th>
+                        </tr>
+                    </thead>
+                    <tbody id="habitTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Serbest Notlar & Dizi/Film Listesi -->
+        <section class="agenda-section" id="notesSection">
+            <div class="section-header">
+                <h2>📝 Notlarım & İzlenecek Diziler</h2>
+            </div>
+            <div class="notes-form">
+                <input type="text" id="noteTitleInput" placeholder="Başlık (Örn: İzlemek İstediğim Diziler / Alınacaklar)">
+                <textarea id="noteContentInput" rows="2" placeholder="Notunu buraya yaz..."></textarea>
+                <button class="btn" style="align-self: flex-end;" onclick="addNewNote()">Notu Kaydet</button>
+            </div>
+            <div class="notes-list" id="notesListContainer"></div>
+        </section>
+    </div>
+
+    <!-- Takvim Günü Not Modalı -->
+    <div class="modal-overlay" id="calNoteModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeCalNoteModal()">×</button>
+            <h2 id="calModalDateTitle">Tarih Notları</h2>
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                <input type="text" id="calNewNoteInput" placeholder="Bu güne not veya etkinlik ekle..." style="flex:1; padding: 8px; border:1px solid var(--border-color); border-radius:6px;" onkeypress="if(event.key==='Enter') saveCalendarNote()">
+                <button class="btn" onclick="saveCalendarNote()">Ekle</button>
+            </div>
+            <div id="calModalNotesList" style="max-height: 220px; overflow-y: auto;"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeCalNoteModal()">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kütüphane Modalı -->
+    <div class="modal-overlay" id="libraryModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeLibraryModal()">×</button>
+            <h2>📖 Kitap & Konu Kütüphanem</h2>
+            
+            <div style="margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                <h3 style="font-size: 0.9rem; margin-bottom: 6px;">Yeni Kitap Ekle</h3>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="newBookInput" placeholder="Örn: Orijinal Matematik" style="flex:1; padding: 6px; border:1px solid var(--border-color); border-radius:6px;">
+                    <button class="btn" onclick="addNewBook()">Ekle</button>
+                </div>
+                <div id="bookListContainer" style="margin-top: 8px; max-height: 100px; overflow-y: auto;"></div>
+            </div>
+
+            <div>
+                <h3 style="font-size: 0.9rem; margin-bottom: 6px;">Yeni Konu Ekle</h3>
+                <div style="display: flex; gap: 6px; margin-bottom: 6px;">
+                    <input type="text" id="newTopicCategory" placeholder="Ders (Örn: TYT-Türkçe)" style="width: 35%; padding: 6px; border:1px solid var(--border-color); border-radius:6px;">
+                    <input type="text" id="newTopicTitle" placeholder="Konu (Örn: Paragraf)" style="flex:1; padding: 6px; border:1px solid var(--border-color); border-radius:6px;">
+                    <button class="btn" onclick="addNewTopic()">Ekle</button>
+                </div>
+                <div id="topicListContainer" style="max-height: 120px; overflow-y: auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Program Oluşturma Modalı -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeAddModal()">×</button>
+            <h2 id="addModalTitle">Programa Ders/Konu Ekle</h2>
+            <form id="taskForm" onsubmit="handleAddTask(event)">
+                <div class="form-group">
+                    <label>Hangi Gün?</label>
+                    <select id="taskDay" required>
+                        <option value="Pazartesi">Pazartesi</option>
+                        <option value="Salı">Salı</option>
+                        <option value="Çarşamba">Çarşamba</option>
+                        <option value="Perşembe">Perşembe</option>
+                        <option value="Cuma">Cuma</option>
+                        <option value="Cumartesi">Cumartesi</option>
+                        <option value="Pazar">Pazar</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Ders / Konu Adı</label>
+                    <input type="text" id="taskTitleInput" list="topicDataList" placeholder="Örn: TYT Paragraf" required>
+                    <datalist id="topicDataList"></datalist>
+                </div>
+
+                <div class="form-group">
+                    <label>Kaynak Kitap</label>
+                    <input type="text" id="taskBookInput" list="bookDataList" placeholder="Örn: Hız ve Renk" required>
+                    <datalist id="bookDataList"></datalist>
+                </div>
+
+                <div class="form-group">
+                    <label>Hedef Soru / Test Sayısı</label>
+                    <input type="number" id="taskTotal" placeholder="Örn: 10" required min="1">
+                </div>
+
+                <div class="form-group">
+                    <label>Tahmini Bitirilmesi Gereken Süre</label>
+                    <input type="text" id="taskEstTime" placeholder="Örn: 1 sa 15 dk" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddModal()">İptal</button>
+                    <button type="submit" class="btn">Programıma Ekle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Görev Detay Modalı -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeDetailModal()">×</button>
+            <h2 id="detailTitle">Konu Adı</h2>
+            <p id="detailCategoryBook" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;"></p>
+            
+            <div class="form-group">
+                <label>Günü Değiştir (Başka Güne Taşı)</label>
+                <select id="detailTaskDay">
+                    <option value="Pazartesi">Pazartesi</option>
+                    <option value="Salı">Salı</option>
+                    <option value="Çarşamba">Çarşamba</option>
+                    <option value="Perşembe">Perşembe</option>
+                    <option value="Cuma">Cuma</option>
+                    <option value="Cumartesi">Cumartesi</option>
+                    <option value="Pazar">Pazar</option>
+                </select>
+            </div>
+
+            <div style="background: var(--bg-color); padding: 10px; border-radius: 8px; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.8rem;">
+                    <span>Çözülen Soru: <strong id="currentProgressText">0</strong> / <span id="totalGoalText">0</span></span>
+                    <span id="percentText" class="badge-pending">%0</span>
+                </div>
+                <input type="range" id="progressSlider" min="0" max="100" value="0" style="width: 100%; cursor: pointer;" oninput="updateSliderValue(this.value)">
+            </div>
+
+            <div class="form-group">
+                <label>Bu Görevi Ne Kadar Sürede Yaptın?</label>
+                <input type="text" id="taskActualTimeInput" placeholder="Örn: 1 sa 10 dk">
+            </div>
+
+            <button style="color: #ef4444; font-size: 0.8rem; background:none; border:none; cursor:pointer; margin-top:5px;" onclick="deleteCurrentTask()">🗑️ Bu görevi programdan kaldır</button>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeDetailModal()">Kapat</button>
+                <button type="button" class="btn" onclick="saveTaskProgress()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const days = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+        
+        let currentWeek = 1; 
+        let myBooks = JSON.parse(localStorage.getItem('my_books')) || ["Hız ve Renk Türkçe", "11. Sınıf Orijinal Matematik"];
+        let myTopics = JSON.parse(localStorage.getItem('my_topics')) || [
+            { category: "TYT - Türkçe", title: "TYT Paragraf (Tümü)" }
+        ];
+
+        let tasks = JSON.parse(localStorage.getItem('study_tasks')) || [];
+        let weekTitles = JSON.parse(localStorage.getItem('week_titles')) || {};
+        let activeTaskId = null;
+
+        function changeWeek(direction) {
+            currentWeek += direction;
+            if (currentWeek < 1) currentWeek = 1;
+            renderApp();
+        }
+
+        function updateWeekTitle(val) {
+            weekTitles[currentWeek] = val;
+            localStorage.setItem('week_titles', JSON.stringify(weekTitles));
+        }
+
+        function parseDurationToMinutes(str) {
+            if (!str) return 0;
+            let totalMins = 0;
+            let saMatch = str.match(/(\d+)\s*sa/);
+            let dkMatch = str.match(/(\d+)\s*dk/);
+            if (saMatch) totalMins += parseInt(saMatch[1]) * 60;
+            if (dkMatch) totalMins += parseInt(dkMatch[1]);
+            if (!saMatch && !dkMatch && !isNaN(str)) totalMins += parseInt(str);
+            return totalMins;
+        }
+
+        function formatMinutesToReadable(totalMins) {
+            if (totalMins === 0) return "0 dk";
+            let sa = Math.floor(totalMins / 60);
+            let dk = totalMins % 60;
+            if (sa > 0 && dk > 0) return `${sa} sa ${dk} dk`;
+            if (sa > 0) return `${sa} sa`;
+            return `${dk} dk`;
+        }
+
+        function renderApp() {
+            const weekInput = document.getElementById('currentWeekInput');
+            weekInput.value = weekTitles[currentWeek] || `${currentWeek}. Hafta`;
+
+            const container = document.getElementById('weekContainer');
+            container.innerHTML = '';
+
+            const weekTasks = tasks.filter(t => (t.week || 1) === currentWeek);
+
+            days.forEach(day => {
+                const dayTasks = weekTasks.filter(t => t.day === day);
+                let totalMins = dayTasks.reduce((sum, t) => sum + parseDurationToMinutes(t.estTime), 0);
+                let formattedDayTime = formatMinutesToReadable(totalMins);
+
+                let columnHTML = `
+                    <div class="day-column">
+                        <div class="day-header">
+                            ${day}
+                            <div class="day-time">${formattedDayTime}</div>
+                        </div>
+                `;
+
+                dayTasks.forEach(task => {
+                    let statusClass = "status-red";
+                    let badgeHTML = `<span class="badge-pending">%0</span>`;
+
+                    if (task.completed >= task.total) {
+                        statusClass = "status-green";
+                        badgeHTML = `<span class="badge-completed-tick">✓ %100</span>`;
+                    } else if (task.completed > 0) {
+                        statusClass = "status-yellow";
+                        let percent = Math.round((task.completed / task.total) * 100);
+                        badgeHTML = `<span style="background:var(--color-yellow-light); color:var(--color-yellow); padding:1px 4px; border-radius:4px; font-weight:bold;">%${percent}</span>`;
+                    }
+
+                    columnHTML += `
+                        <div class="task-card ${statusClass}" onclick="openDetailModal(${task.id})">
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-book">📖 ${task.book}</div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px;">⏱️ ${task.estTime}</div>
+                            <div class="task-footer">
+                                <span>Soru: ${task.total}</span>
+                                ${badgeHTML}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                columnHTML += `
+                        <button class="add-task-btn" onclick="openAddModalForDay('${day}')">+ Görev Ekle</button>
+                    </div>
+                `;
+
+                container.innerHTML += columnHTML;
+            });
+        }
+
+        function openLibraryModal() { renderLibrary(); document.getElementById('libraryModal').style.display = 'flex'; }
+        function closeLibraryModal() { document.getElementById('libraryModal').style.display = 'none'; }
+        function renderLibrary() {
+            const bookContainer = document.getElementById('bookListContainer');
+            bookContainer.innerHTML = myBooks.length ? '' : '<p style="font-size:0.8rem; color:gray;">Kitap yok.</p>';
+            myBooks.forEach((book, index) => {
+                bookContainer.innerHTML += `<div class="list-item-row"><span>📖 ${book}</span><button class="delete-btn" onclick="removeBook(${index})">✕</button></div>`;
+            });
+
+            const topicContainer = document.getElementById('topicListContainer');
+            topicContainer.innerHTML = myTopics.length ? '' : '<p style="font-size:0.8rem; color:gray;">Konu yok.</p>';
+            myTopics.forEach((top, index) => {
+                topicContainer.innerHTML += `<div class="list-item-row"><span>📌 [${top.category}] ${top.title}</span><button class="delete-btn" onclick="removeTopic(${index})">✕</button></div>`;
+            });
+        }
+
+        function addNewBook() {
+            const input = document.getElementById('newBookInput');
+            if (input.value.trim()) { myBooks.push(input.value.trim()); localStorage.setItem('my_books', JSON.stringify(myBooks)); input.value = ''; renderLibrary(); }
+        }
+        function removeBook(index) { myBooks.splice(index, 1); localStorage.setItem('my_books', JSON.stringify(myBooks)); renderLibrary(); }
+        function addNewTopic() {
+            const cat = document.getElementById('newTopicCategory').value.trim();
+            const title = document.getElementById('newTopicTitle').value.trim();
+            if (cat && title) { myTopics.push({ category: cat, title: title }); localStorage.setItem('my_topics', JSON.stringify(myTopics)); document.getElementById('newTopicCategory').value = ''; document.getElementById('newTopicTitle').value = ''; renderLibrary(); }
+        }
+        function removeTopic(index) { myTopics.splice(index, 1); localStorage.setItem('my_topics', JSON.stringify(myTopics)); renderLibrary(); }
+
+        function openAddModal() {
+            document.getElementById('topicDataList').innerHTML = myTopics.map(t => `<option value="[${t.category}] ${t.title}">`).join('');
+            document.getElementById('bookDataList').innerHTML = myBooks.map(b => `<option value="${b}">`).join('');
+            document.getElementById('addModal').style.display = 'flex';
+        }
+        function openAddModalForDay(day) { document.getElementById('taskDay').value = day; openAddModal(); }
+        function closeAddModal() { document.getElementById('addModal').style.display = 'none'; document.getElementById('taskForm').reset(); }
+
+        function handleAddTask(e) {
+            e.preventDefault();
+            const titleVal = document.getElementById('taskTitleInput').value.trim();
+            const bookVal = document.getElementById('taskBookInput').value.trim();
+            const estTimeVal = document.getElementById('taskEstTime').value.trim();
+
+            if (!titleVal || !bookVal || !estTimeVal) { alert("Lütfen tüm alanları doldurun!"); return; }
+
+            const newTask = {
+                id: Date.now(),
+                week: currentWeek,
+                day: document.getElementById('taskDay').value,
+                title: titleVal,
+                book: bookVal,
+                total: parseInt(document.getElementById('taskTotal').value),
+                estTime: estTimeVal,
+                actualTime: "",
+                completed: 0
+            };
+
+            tasks.push(newTask);
+            saveAndRefresh();
+            closeAddModal();
+        }
+
+        function openDetailModal(id) {
+            activeTaskId = id;
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            document.getElementById('detailTitle').innerText = task.title;
+            document.getElementById('detailCategoryBook').innerText = `📖 ${task.book} | Tahmini: ${task.estTime}`;
+            document.getElementById('detailTaskDay').value = task.day;
+            document.getElementById('totalGoalText').innerText = task.total;
+            document.getElementById('currentProgressText').innerText = task.completed;
+            document.getElementById('taskActualTimeInput').value = task.actualTime || "";
+            
+            const slider = document.getElementById('progressSlider');
+            slider.max = task.total;
+            slider.value = task.completed;
+            
+            updateSliderValue(task.completed);
+            document.getElementById('detailModal').style.display = 'flex';
+        }
+
+        function closeDetailModal() { document.getElementById('detailModal').style.display = 'none'; activeTaskId = null; }
+
+        function updateSliderValue(val) {
+            document.getElementById('currentProgressText').innerText = val;
+            const task = tasks.find(t => t.id === activeTaskId);
+            if (task) {
+                const percent = Math.round((val / task.total) * 100);
+                const badge = document.getElementById('percentText');
+                badge.innerText = `%${percent}`;
+                if (val >= task.total) { badge.className = 'badge-completed-tick'; badge.innerText = '✓ %100'; }
+                else { badge.className = 'badge-pending'; }
+            }
+        }
+
+        function saveTaskProgress() {
+            const task = tasks.find(t => t.id === activeTaskId);
+            if (task) {
+                task.day = document.getElementById('detailTaskDay').value;
+                task.completed = parseInt(document.getElementById('progressSlider').value);
+                task.actualTime = document.getElementById('taskActualTimeInput').value.trim();
+                saveAndRefresh();
+            }
+            closeDetailModal();
+        }
+
+        function deleteCurrentTask() {
+            if (confirm("Bu görevi silmek istediğinize emin misiniz?")) {
+                tasks = tasks.filter(t => t.id !== activeTaskId);
+                saveAndRefresh();
+                closeDetailModal();
+            }
+        }
+
+        function saveAndRefresh() {
+            localStorage.setItem('study_tasks', JSON.stringify(tasks));
+            renderApp();
+        }
+
+        /* ========================================================= */
+        /* 2. AYLIK TAKVİM & GÜNLÜK NOTLAR MODÜLÜ (2026, 2027...)    */
+        /* ========================================================= */
+        const monthNames = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+        const todayObj = new Date();
+        let calYear = todayObj.getFullYear() < 2026 ? 2026 : todayObj.getFullYear();
+        let calMonth = todayObj.getMonth();
+        let calendarNotes = JSON.parse(localStorage.getItem('calendar_notes')) || {};
+        let selectedCalDateKey = null;
+
+        function initCalendarSelectors() {
+            const monthSelect = document.getElementById('calMonthSelect');
+            const yearSelect = document.getElementById('calYearSelect');
+
+            monthSelect.innerHTML = monthNames.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+            
+            let yearsHTML = '';
+            for (let y = 2025; y <= 2040; y++) {
+                yearsHTML += `<option value="${y}">${y}</option>`;
+            }
+            yearSelect.innerHTML = yearsHTML;
+        }
+
+        function renderCalendar() {
+            document.getElementById('calMonthSelect').value = calMonth;
+            
+            const yearSelect = document.getElementById('calYearSelect');
+            if (!Array.from(yearSelect.options).some(opt => parseInt(opt.value) === calYear)) {
+                yearSelect.innerHTML += `<option value="${calYear}">${calYear}</option>`;
+            }
+            yearSelect.value = calYear;
+
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            // Haftanın günleri başlığı (Pzt - Paz)
+            ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].forEach(d => {
+                grid.innerHTML += `<div class="calendar-weekday">${d}</div>`;
+            });
+
+            // Ayın ilk günü (JavaScript'te 0=Pazar, Pazartesi=0 olacak şekilde dönüştürüyoruz)
+            const firstDayIndex = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+            // Boş kutular
+            for (let i = 0; i < firstDayIndex; i++) {
+                grid.innerHTML += `<div class="calendar-day empty"></div>`;
+            }
+
+            // Günler
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateKey = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayNotes = calendarNotes[dateKey] || [];
+                const isToday = (day === todayObj.getDate() && calMonth === todayObj.getMonth() && calYear === todayObj.getFullYear());
+
+                let notesPreview = dayNotes.slice(0, 2).map(n => `<div class="cal-note-pill">• ${n}</div>`).join('');
+                if (dayNotes.length > 2) {
+                    notesPreview += `<div style="font-size:0.65rem; color:var(--text-muted); font-weight:bold;">+${dayNotes.length - 2} daha...</div>`;
+                }
+
+                grid.innerHTML += `
+                    <div class="calendar-day ${isToday ? 'today' : ''}" onclick="openCalNoteModal('${dateKey}', ${day})">
+                        <div class="calendar-day-num">
+                            <span>${day}</span>
+                        </div>
+                        ${notesPreview}
+                    </div>
+                `;
+            }
+        }
+
+        function changeCalendarMonth(delta) {
+            calMonth += delta;
+            if (calMonth < 0) {
+                calMonth = 11;
+                calYear--;
+            } else if (calMonth > 11) {
+                calMonth = 0;
+                calYear++;
+            }
+            renderCalendar();
+        }
+
+        function jumpCalendarDate() {
+            calMonth = parseInt(document.getElementById('calMonthSelect').value);
+            calYear = parseInt(document.getElementById('calYearSelect').value);
+            renderCalendar();
+        }
+
+        function goToTodayCalendar() {
+            const now = new Date();
+            calYear = now.getFullYear();
+            calMonth = now.getMonth();
+            renderCalendar();
+        }
+
+        function openCalNoteModal(dateKey, dayNum) {
+            selectedCalDateKey = dateKey;
+            document.getElementById('calModalDateTitle').innerText = `🗓️ ${dayNum} ${monthNames[calMonth]} ${calYear} Notları`;
+            document.getElementById('calNewNoteInput').value = '';
+            renderCalModalNotes();
+            document.getElementById('calNoteModal').style.display = 'flex';
+        }
+
+        function closeCalNoteModal() {
+            document.getElementById('calNoteModal').style.display = 'none';
+            selectedCalDateKey = null;
+        }
+
+        function renderCalModalNotes() {
+            const listEl = document.getElementById('calModalNotesList');
+            const notes = calendarNotes[selectedCalDateKey] || [];
+            if (notes.length === 0) {
+                listEl.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:12px 0;">Bu tarih için henüz not eklenmemiş.</p>`;
+                return;
+            }
+            listEl.innerHTML = notes.map((note, idx) => `
+                <div class="list-item-row">
+                    <span>📌 ${note}</span>
+                    <button class="delete-btn" onclick="deleteCalendarNote(${idx})">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function saveCalendarNote() {
+            const input = document.getElementById('calNewNoteInput');
+            const text = input.value.trim();
+            if (!text || !selectedCalDateKey) return;
+
+            if (!calendarNotes[selectedCalDateKey]) {
+                calendarNotes[selectedCalDateKey] = [];
+            }
+            calendarNotes[selectedCalDateKey].push(text);
+            localStorage.setItem('calendar_notes', JSON.stringify(calendarNotes));
+            input.value = '';
+            renderCalModalNotes();
+            renderCalendar();
+        }
+
+        function deleteCalendarNote(idx) {
+            if (!selectedCalDateKey || !calendarNotes[selectedCalDateKey]) return;
+            calendarNotes[selectedCalDateKey].splice(idx, 1);
+            if (calendarNotes[selectedCalDateKey].length === 0) {
+                delete calendarNotes[selectedCalDateKey];
+            }
+            localStorage.setItem('calendar_notes', JSON.stringify(calendarNotes));
+            renderCalModalNotes();
+            renderCalendar();
+        }
+
+        /* ========================================================= */
+        /* 3. ALIŞKANLIK TAKİBİ MODÜLÜ                               */
+        /* ========================================================= */
+        let habits = JSON.parse(localStorage.getItem('my_habits')) || [
+            { id: 1, title: "Sabah diş fırçalama", checks: [false, false, false, false, false, false, false] },
+            { id: 2, title: "20 sayfa kitap okuma", checks: [false, false, false, false, false, false, false] }
+        ];
+
+        function renderHabits() {
+            const tbody = document.getElementById('habitTableBody');
+            if (habits.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:16px;">Henüz takip edilen bir alışkanlık yok. Yukarıdan ekleyebilirsin!</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = habits.map((habit, hIdx) => {
+                const doneCount = habit.checks.filter(Boolean).length;
+                let boxesHTML = habit.checks.map((isChecked, dIdx) => `
+                    <td>
+                        <button class="habit-check ${isChecked ? 'checked' : ''}" onclick="toggleHabitCheck(${hIdx}, ${dIdx})">✓</button>
+                    </td>
+                `).join('');
+
+                return `
+                    <tr>
+                        <td>
+                            ${habit.title}
+                            <span class="habit-streak">🔥 ${doneCount}/7</span>
+                        </td>
+                        ${boxesHTML}
+                        <td><button class="delete-btn" onclick="deleteHabit(${hIdx})">✕</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function addNewHabit() {
+            const input = document.getElementById('newHabitInput');
+            const title = input.value.trim();
+            if (!title) return;
+
+            habits.push({
+                id: Date.now(),
+                title: title,
+                checks: [false, false, false, false, false, false, false]
+            });
+            localStorage.setItem('my_habits', JSON.stringify(habits));
+            input.value = '';
+            renderHabits();
+        }
+
+        function toggleHabitCheck(hIdx, dIdx) {
+            habits[hIdx].checks[dIdx] = !habits[hIdx].checks[dIdx];
+            localStorage.setItem('my_habits', JSON.stringify(habits));
+            renderHabits();
+        }
+
+        function deleteHabit(hIdx) {
+            if (confirm("Bu alışkanlığı listeden silmek istiyor musun?")) {
+                habits.splice(hIdx, 1);
+                localStorage.setItem('my_habits', JSON.stringify(habits));
+                renderHabits();
+            }
+        }
+
+        function resetWeeklyHabits() {
+            if (confirm("Yeni hafta için tüm alışkanlık işaretleri sıfırlansın mı?")) {
+                habits.forEach(h => h.checks = [false, false, false, false, false, false, false]);
+                localStorage.setItem('my_habits', JSON.stringify(habits));
+                renderHabits();
+            }
+        }
+
+        /* ========================================================= */
+        /* 4. SERBEST NOTLAR & DİZİ/FİLM LİSTESİ MODÜLÜ              */
+        /* ========================================================= */
+        let freeNotes = JSON.parse(localStorage.getItem('my_free_notes')) || [
+            {
+                id: 1,
+                title: "🎬 İzlemek İstediğim Diziler",
+                content: "- Severance\n- Dark\n- Breaking Bad",
+                date: "Örnek Not"
+            }
+        ];
+
+        function renderFreeNotes() {
+            const container = document.getElementById('notesListContainer');
+            if (freeNotes.length === 0) {
+                container.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:16px;">Henüz not eklenmedi.</p>`;
+                return;
+            }
+
+            container.innerHTML = freeNotes.map((note, idx) => `
+                <div class="note-card">
+                    <div class="note-card-header">
+                        <div class="note-card-title">${note.title}</div>
+                        <button class="delete-btn" onclick="deleteFreeNote(${idx})">✕</button>
+                    </div>
+                    <div class="note-card-body">${note.content}</div>
+                    <div class="note-card-date">${note.date}</div>
+                </div>
+            `).join('');
+        }
+
+        function addNewNote() {
+            const titleEl = document.getElementById('noteTitleInput');
+            const contentEl = document.getElementById('noteContentInput');
+            const title = titleEl.value.trim() || "Genel Not";
+            const content = contentEl.value.trim();
+
+            if (!content) {
+                alert("Lütfen not içeriğini yaz!");
+                return;
+            }
+
+            const now = new Date();
+            const dateStr = `${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+
+            freeNotes.unshift({
+                id: Date.now(),
+                title: title,
+                content: content,
+                date: dateStr
+            });
+
+            localStorage.setItem('my_free_notes', JSON.stringify(freeNotes));
+            titleEl.value = '';
+            contentEl.value = '';
+            renderFreeNotes();
+        }
+
+        function deleteFreeNote(idx) {
+            if (confirm("Bu notu silmek istiyor musun?")) {
+                freeNotes.splice(idx, 1);
+                localStorage.setItem('my_free_notes', JSON.stringify(freeNotes));
+                renderFreeNotes();
+            }
+        }
+
+        // Tüm Bölümleri Başlat
+        renderApp();
+        initCalendarSelectors();
+        renderCalendar();
+        renderHabits();
+        renderFreeNotes();
+    </script>
+</body>
+</html>
